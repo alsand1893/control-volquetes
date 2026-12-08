@@ -1,0 +1,16 @@
+{
+  "name": "Control de Volquetes",
+  "short_name": "Volquetes",
+  "description": "Registra los viajes de volquetes por placa y empresa, sin internet, y genera el reporte diario en Excel.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f3",
+  "theme_color": "#006f34",
+  "lang": "es",
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

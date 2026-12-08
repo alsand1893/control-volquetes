@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#006f34">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<title>Control de Volquetes</title>
+<style>
+:root{--p:#006f34;--pl:#e6f2ea;--acc:#f28f12;--amb:#f8aa00;--lima:#a2bc1b;--tx:#1b211d;--mu:#66706a;--bg:#f4f6f3;--card:#fff;--bd:#dfe5e0;--rojo:#c0261b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--p);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:16px}
+main{padding:12px 12px 96px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.muted{color:var(--mu);font-size:14px}.small{font-size:13px}
+.ok{color:#1d7a3f;font-weight:600}.warn{color:#a3420a;font-weight:600}.neg{color:var(--rojo);font-weight:700}
+.card.alerta{border-color:#f3c58a;background:#fff7ea}
+.btn{border:1px solid var(--bd);background:#fff;color:var(--tx);border-radius:12px;padding:10px 14px;font-size:16px;font-weight:600;font-family:inherit}
+.btn.prim{background:var(--p);border-color:var(--p);color:#fff}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.big{width:100%;padding:16px;font-size:19px}
+.btn.sm{padding:6px 10px;font-size:14px}
+.btn.danger{color:var(--rojo);border-color:#efc4c0}
+.btn:disabled{opacity:.45}
+a.btn{display:block;text-align:center;text-decoration:none}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit;background:#fff}
+textarea{min-height:150px}
+label.f{display:block;font-size:13px;color:var(--mu);margin:8px 0 2px}
+input.placa{font-size:30px;font-weight:800;letter-spacing:3px;text-align:center;text-transform:uppercase;padding:12px}
+.cont{display:flex;align-items:baseline;gap:10px}
+.cont b{font-size:40px;color:var(--p);line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:9px 12px;font-size:15px;font-weight:600;font-family:inherit;color:var(--tx)}
+.chip small{color:var(--mu);font-weight:500}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.sug{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.sug button{text-align:left}
+.foto{width:100%;max-height:220px;object-fit:cover;border-radius:10px;background:#222;display:block}
+.lista .it{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--bd)}
+.lista .it:last-child{border-bottom:0}
+.lista .it img{width:44px;height:44px;object-fit:cover;border-radius:8px;background:#ddd;flex:none}
+.lista .it .sinf{width:44px;height:44px;border-radius:8px;background:var(--pl);display:flex;align-items:center;justify-content:center;flex:none;color:var(--mu)}
+.anulado{opacity:.5;text-decoration:line-through}
+.pl{font-weight:800;letter-spacing:1px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{background:var(--p);color:#fff;padding:6px 4px;font-weight:600}
+table.t td{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:center}
+table.t td:nth-child(1){text-align:left}
+table.t tr.tot td{font-weight:700;background:var(--pl)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:#fff;padding:9px 2px 10px;font-size:12px;color:var(--mu);font-weight:600;font-family:inherit}
+nav button span{display:block;font-size:21px}
+nav button.on{color:var(--p)}
+nav button.on span{transform:scale(1.1)}
+#toast{position:fixed;left:10px;right:10px;bottom:76px;z-index:15;max-width:700px;margin:0 auto;background:#1b211d;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast[hidden]{display:none}
+#toast .grow{font-size:15px}
+#toast button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-family:inherit}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#modal[hidden]{display:none}
+#modal .sheet{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#modal .sheet img{width:100%;max-height:55vh;object-fit:contain;background:#111;border-radius:10px}
+#modal .sheet .btn{width:100%;margin:4px 0;text-align:left}
+#modal .sheet .btn.prim{text-align:center}
+h2{font-size:17px;margin:14px 0 6px}h3{font-size:16px;margin:0}
+.nm{font-weight:700;word-break:break-word}
+.est{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.est.ab{background:#fff1dc;color:#a3420a}.est.ce{background:var(--pl);color:var(--p)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.sw input{width:24px;height:24px}
+#camara{position:fixed;inset:0;z-index:30;background:#000}
+#camara[hidden]{display:none}
+#camara video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camara .guia{position:absolute;left:50%;transform:translateX(-50%);width:min(86%,520px);top:30%;aspect-ratio:2/1;border:3px solid var(--amb);border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+#camara .txt{position:absolute;left:0;right:0;top:calc(30% - 44px);text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 3px #000}
+#camara .abajo{position:absolute;left:0;right:0;bottom:0;padding:18px 18px max(22px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between}
+#camara .disp{width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box}
+#camara .disp:active{transform:scale(.92)}
+#camara .lat{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600;min-width:84px;font-family:inherit}
+.lectura{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:14px;background:var(--pl)}
+.lectura.ok{background:#e3f4e8;color:#145c2e}.lectura.warn{background:#fff1dc;color:#8a3a06}
+.hora{font-size:15px;font-weight:700;color:var(--p)}
+</style>
+<script src="ocr/tesseract.min.js" defer></script>
+</head>
+<body>
+<header><button id="atras" hidden>←</button><h1 id="titulo">Control de Volquetes</h1><button id="ajustes" title="Ajustes">⚙</button></header>
+<main id="app"></main>
+<nav id="nav">
+  <button data-tab="registrar"><span>🚛</span>Registrar</button>
+  <button data-tab="viajes"><span>📋</span>Viajes</button>
+  <button data-tab="empresas"><span>🏢</span>Empresas</button>
+  <button data-tab="cierre"><span>📊</span>Cierre</button>
+</nav>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="archivo" accept=".json,application/json" hidden>
+<div id="camara" hidden>
+  <video id="video" autoplay playsinline muted></video>
+  <div class="txt">Encuadre la placa dentro del recuadro</div>
+  <div class="guia" id="guia"></div>
+  <div class="abajo"><button class="lat" id="camCerrar">✕ Cerrar</button><button class="disp" id="camDisparar" aria-label="Tomar foto"></button><button class="lat" id="camSistema">Otra cámara</button></div>
+</div>
+<div id="toast" hidden></div>
+<div id="modal" hidden></div>
+<script>
+"use strict";
+/*LOGICA-INICIO*/
+/* ============================================================ utilidades y datos (sin pantalla) */
+const pad = n => String(n).padStart(2, '0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const diaDe = ts => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const hoy = () => diaDe(Date.now());
+const fechaTxt = dia => dia.split('-').reverse().join('/');
+const horaTxt = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const hhmmss = ts => { const d = new Date(ts); return pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()); };
+const clavePlaca = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function normPlaca(s) { const t = clavePlaca(s); return t.length === 6 ? t.slice(0, 3) + '-' + t.slice(3) : t; }
+// ---- Lectura de placa: del texto que devuelve el OCR a candidatos "ABC-123"
+// Placas peruanas de volquete: 3 caracteres (letras, o letra-número-letra) + 3 números.
+const A_NUM = {O: '0', Q: '0', D: '0', U: '0', I: '1', L: '1', J: '1', T: '7', Z: '2', S: '5', B: '8', G: '6', A: '4'};
+const A_LET = {'0': 'O', '1': 'I', '2': 'Z', '5': 'S', '8': 'B', '6': 'G', '4': 'A'};
+function candidatosPlaca(texto) {
+  const lineas = String(texto || '').toUpperCase().split(/\n/).map(l => l.replace(/[^A-Z0-9-]/g, ''));
+  lineas.push(lineas.join(''));
+  const vistos = new Map();
+  for (const l of lineas) {
+    const s = l.replace(/-/g, '');
+    for (let i = 0; i + 6 <= s.length; i++) {
+      let w = s.slice(i, i + 6), costo = 0, cola = '';
+      for (const ch of w.slice(3)) { if (/\d/.test(ch)) cola += ch; else if (A_NUM[ch]) { cola += A_NUM[ch]; costo++; } else { cola = null; break; } }
+      if (cola === null) continue;
+      let cab = w.slice(0, 3);
+      if (!/[A-Z]/.test(cab)) {           // ninguna letra: probar la primera como letra (0→O, 8→B…)
+        if (!A_LET[cab[0]]) continue; cab = A_LET[cab[0]] + cab.slice(1); costo++;
+      }
+      if (/^\d/.test(cab) && A_LET[cab[0]]) { cab = A_LET[cab[0]] + cab.slice(1); costo++; }
+      if (l.includes(w.slice(0, 3) + '-' + w.slice(3))) costo -= 0.5;   // tenía el guion en su sitio
+      if (s.length > 6) costo += 0.25;                                   // sobraban caracteres
+      const placa = cab + '-' + cola;
+      if (!vistos.has(placa) || vistos.get(placa) > costo) vistos.set(placa, costo);
+    }
+  }
+  return [...vistos.entries()].map(([placa, costo]) => ({placa, costo})).sort((a, b) => a.costo - b.costo);
+}
+const hamming = (a, b) => a.length !== b.length ? 9 : [...a].reduce((n, c, i) => n + (c !== b[i]), 0);
+// Elige la mejor lectura; si coincide con una placa ya conocida, la prefiere.
+function resolverLectura(cands, conocidas) {
+  if (!cands.length) return {estado: 'nada', placa: '', sugerencias: []};
+  const exacta = cands.find(c => conocidas.has(clavePlaca(c.placa)) && c.costo <= cands[0].costo + 1);
+  if (exacta) return {estado: 'conocida', placa: exacta.placa, sugerencias: []};
+  // Igual a una conocida salvo letras/números que el lector confunde (5/S, 0/O, 8/B, 1/I, 2/Z, 6/G)
+  const canon = s => s.replace(/[5S]/g, 'S').replace(/[0OQD]/g, 'O').replace(/[8B]/g, 'B').replace(/[1IL]/g, 'I').replace(/[2Z]/g, 'Z').replace(/[6G]/g, 'G');
+  for (const c of cands.slice(0, 5)) {
+    const kc = canon(clavePlaca(c.placa)), igual = [...conocidas.values()].filter(p => canon(p.clave) === kc);
+    if (igual.length === 1) return {estado: 'conocida', placa: igual[0].placa, sugerencias: []};
+  }
+  const mejor = cands[0], k = clavePlaca(mejor.placa);
+  const sugerencias = [...conocidas.values()].filter(p => hamming(p.clave, k) === 1).slice(0, 3).map(p => p.placa);
+  return {estado: 'nueva', placa: mejor.placa, sugerencias};
+}
+const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es');
+const seguroArch = s => String(s || '').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[.\s]+$/, '') || 'SIN_NOMBRE';
+
+// Datos en memoria (se cargan de IndexedDB al abrir la app)
+let E = [];            // empresas: {id, nombre, ruc, contacto, desde, activo}
+let P = new Map();     // placas: clave -> {clave, placa, emp}
+let M = [];            // movimientos de saldo: {id, emp, dia, tipo: inicial|recarga|ajuste, cant, nota, ts}
+let V = [];            // viajes: {id, ts, dia, placa, clave, emp, foto, anulado, motivo}
+let D = new Map();     // días: dia -> {dia, cerrado: ts|null}
+let CFG = {operador: 'ADEICS', punto: '', minDup: 10, fotoObligatoria: false, camaraSistema: false};
+
+const empDe = id => E.find(e => e.id === id);
+const nombreEmp = id => (empDe(id) || {}).nombre || 'SIN EMPRESA';
+// Saldo al empezar el día: saldo inicial + recargas de días anteriores − viajes válidos de días anteriores.
+function saldoIni(emp, dia) {
+  let s = 0;
+  for (const m of M) if (m.emp === emp && ((m.tipo === 'inicial' && m.dia <= dia) || m.dia < dia)) s += m.cant;
+  for (const v of V) if (v.emp === emp && !v.anulado && v.dia < dia) s--;
+  return s;
+}
+function recargas(emp, dia) { let s = 0; for (const m of M) if (m.emp === emp && m.tipo !== 'inicial' && m.dia === dia) s += m.cant; return s; }
+const viajesDe = dia => V.filter(v => v.dia === dia).sort((a, b) => a.ts - b.ts);
+function saldoActual(emp, dia = hoy()) { return saldoIni(emp, dia) + recargas(emp, dia) - viajesDe(dia).filter(v => v.emp === emp && !v.anulado).length; }
+function resumenDia(dia) {
+  const todos = viajesDe(dia), vs = todos.filter(v => !v.anulado), por = new Map();
+  for (const v of vs) { if (!por.has(v.emp)) por.set(v.emp, []); por.get(v.emp).push(v); }
+  const filas = E.filter(e => por.has(e.id) || ((e.desde || '') <= dia && e.activo !== false)).sort(porNombre).map(e => {
+    const ini = saldoIni(e.id, dia), rec = recargas(e.id, dia), lista = por.get(e.id) || [];
+    return {e, ini, rec, n: lista.length, fin: ini + rec - lista.length, lista};
+  });
+  const sinEmp = vs.filter(v => !empDe(v.emp));
+  return {filas, sinEmp, total: vs.length, anulados: todos.length - vs.length, todos};
+}
+function porPlaca(lista) {
+  const m = new Map();
+  for (const v of lista) { const x = m.get(v.clave) || {placa: v.placa, n: 0, ini: v.ts, fin: v.ts}; x.n++; x.ini = Math.min(x.ini, v.ts); x.fin = Math.max(x.fin, v.ts); m.set(v.clave, x); }
+  return [...m.values()].sort((a, b) => a.placa.localeCompare(b.placa));
+}
+const nombreFoto = v => `Fotos/${seguroArch(nombreEmp(v.emp))}/${v.placa}_${hhmmss(v.ts)}.jpg`;
+
+/* ============================================================ ZIP (sin librerías) */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function dos(dt) { return {t: (dt.getHours() << 11) | (dt.getMinutes() << 5) | (dt.getSeconds() >> 1), d: ((dt.getFullYear() - 1980) << 9) | ((dt.getMonth() + 1) << 5) | dt.getDate()}; }
+async function hacerZip(entradas, progreso, tipo = 'application/zip') {
+  const enc = new TextEncoder(), partes = [], central = []; let off = 0;
+  for (let i = 0; i < entradas.length; i++) {
+    const e = entradas[i], blob = e.blob, buf = new Uint8Array(await blob.arrayBuffer());
+    const crc = crc32(buf), size = buf.length, nom = enc.encode(e.path), t = dos(e.fecha || new Date());
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, t.t, true); lh.setUint16(12, t.d, true); lh.setUint32(14, crc, true); lh.setUint32(18, size, true);
+    lh.setUint32(22, size, true); lh.setUint16(26, nom.length, true); lh.setUint16(28, 0, true);
+    partes.push(lh.buffer, nom, buf);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, t.t, true); ch.setUint16(14, t.d, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, nom.length, true); ch.setUint32(42, off, true);
+    central.push(ch.buffer, nom);
+    off += 30 + nom.length + size;
+    if (progreso) progreso(i + 1, entradas.length);
+  }
+  const cd = central.reduce((s, b) => s + b.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entradas.length, true); end.setUint16(10, entradas.length, true);
+  end.setUint32(12, cd, true); end.setUint32(16, off, true);
+  return new Blob([...partes, ...central, end.buffer], {type: tipo});
+}
+
+/* ============================================================ Excel (.xlsx escrito a mano) */
+const xmlEsc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+const colL = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const ref = (r, c) => colL(c) + r;
+// Estilos (índices de cellXfs en ESTILOS)
+const X = {TIT: 1, SUB: 2, ETQ: 3, VAL: 4, CAB: 5, CC: 6, CL: 7, TOT_E: 8, TOT_V: 9, FIN_E: 10, FIN_V: 11, FIN_ROJO: 12, NOTA: 13, CC_ROJO: 14};
+const ESTILOS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="6">
+<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/></font>
+<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/></font>
+<font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>
+<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>
+<font><b/><sz val="11"/><color rgb="FFC00000"/><name val="Calibri"/><family val="2"/></font>
+<font><i/><sz val="9"/><color rgb="FF666666"/><name val="Calibri"/><family val="2"/></font>
+</fonts>
+<fills count="5">
+<fill><patternFill patternType="none"/></fill>
+<fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF006F34"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFE6F2EA"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFDE6C4"/><bgColor indexed="64"/></patternFill></fill>
+</fills>
+<borders count="2">
+<border><left/><right/><top/><bottom/><diagonal/></border>
+<border><left style="thin"><color rgb="FFA6A6A6"/></left><right style="thin"><color rgb="FFA6A6A6"/></right><top style="thin"><color rgb="FFA6A6A6"/></top><bottom style="thin"><color rgb="FFA6A6A6"/></bottom><diagonal/></border>
+</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="15">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+class Hoja {
+  constructor(nombre, anchos) { this.nombre = nombre; this.anchos = anchos; this.filas = new Map(); this.altos = new Map(); this.merges = []; this.repetir = null; }
+  set(r, c, v, s = 0, f = null) { if (!this.filas.has(r)) this.filas.set(r, new Map()); this.filas.get(r).set(c, {v, s, f}); return this; }
+  unir(r1, c1, r2, c2, v, s) {
+    for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) this.set(r, c, r === r1 && c === c1 ? v : null, s);
+    this.merges.push(ref(r1, c1) + ':' + ref(r2, c2));
+  }
+  alto(r, h) { this.altos.set(r, h); }
+  xml() {
+    const celda = (r, c, x) => {
+      const a = `r="${ref(r, c)}"${x.s ? ` s="${x.s}"` : ''}`;
+      if (x.f) return `<c ${a}><f>${xmlEsc(x.f)}</f>${typeof x.v === 'number' ? `<v>${x.v}</v>` : ''}</c>`;
+      if (x.v == null || x.v === '') return `<c ${a}/>`;
+      if (typeof x.v === 'number') return `<c ${a}><v>${x.v}</v></c>`;
+      return `<c ${a} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(x.v)}</t></is></c>`;
+    };
+    const filas = [...this.filas.keys()].sort((a, b) => a - b).map(r => {
+      const cs = this.filas.get(r), h = this.altos.get(r);
+      return `<row r="${r}"${h ? ` ht="${h}" customHeight="1"` : ''}>${[...cs.keys()].sort((a, b) => a - b).map(c => celda(r, c, cs.get(c))).join('')}</row>`;
+    }).join('');
+    const cols = this.anchos.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+    const mg = this.merges.length ? `<mergeCells count="${this.merges.length}">${this.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${filas}</sheetData>${mg}<printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  }
+}
+async function xlsx(hojas) {
+  const b = s => new Blob([s], {type: 'application/xml'});
+  const n = hojas.length;
+  const tipos = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${hojas.map((h, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const libro = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="16000" windowHeight="9000"/></bookViews><sheets>${hojas.map((h, i) => `<sheet name="${xmlEsc(h.nombre)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
+  const lrels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${hojas.map((h, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${n + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const entradas = [
+    {path: '[Content_Types].xml', blob: b(tipos)}, {path: '_rels/.rels', blob: b(rels)},
+    {path: 'xl/workbook.xml', blob: b(libro)}, {path: 'xl/_rels/workbook.xml.rels', blob: b(lrels)},
+    {path: 'xl/styles.xml', blob: b(ESTILOS)},
+    ...hojas.map((h, i) => ({path: `xl/worksheets/sheet${i + 1}.xml`, blob: b(h.xml())}))];
+  return hacerZip(entradas, null, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function nombreHoja(nombre, usados) {
+  let base = String(nombre || 'Empresa').replace(/[\[\]:*?\/\\]/g, ' ').replace(/^'+|'+$/g, '').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Empresa';
+  let k = base, j = 2;
+  while (usados.has(k.toLowerCase())) { const suf = ` (${j++})`; k = base.slice(0, 31 - suf.length) + suf; }
+  usados.add(k.toLowerCase()); return k;
+}
+const linea2 = () => [CFG.operador, CFG.punto].filter(Boolean).join(' · ');
+const sello = () => { const d = new Date(); return `Generado el ${fechaTxt(diaDe(d))} a las ${horaTxt(d)} con la app Control de Volquetes.`; };
+
+function hojasDia(dia) {
+  const R = resumenDia(dia), usados = new Set(['resumen', 'detalle']), hojas = [];
+  // ---- Resumen
+  const res = new Hoja('Resumen', [6, 36, 14, 12, 11, 12, 12]);
+  res.unir(1, 0, 1, 6, 'REPORTE DIARIO DE VIAJES — RESUMEN', X.TIT); res.alto(1, 26);
+  res.unir(2, 0, 2, 6, linea2(), X.SUB);
+  res.unir(3, 0, 3, 6, 'Fecha: ' + fechaTxt(dia), X.SUB);
+  ['Ítem', 'Cliente', 'RUC', 'Saldo inicial', 'Recargas', 'Viajes del día', 'Saldo final'].forEach((t, c) => res.set(5, c, t, X.CAB));
+  res.alto(5, 30);
+  let r = 6;
+  R.filas.forEach((f, i) => {
+    res.set(r, 0, i + 1, X.CC); res.set(r, 1, f.e.nombre, X.CL); res.set(r, 2, f.e.ruc || '', X.CC);
+    res.set(r, 3, f.ini, X.CC); res.set(r, 4, f.rec, X.CC); res.set(r, 5, f.n, X.CC);
+    res.set(r, 6, f.fin, f.fin < 0 ? X.CC_ROJO : X.CC, `D${r}+E${r}-F${r}`); r++;
+  });
+  const a = 6, z = r - 1;
+  res.unir(r, 0, r, 2, 'TOTAL', X.TOT_E);
+  const tot = [R.filas.reduce((s, f) => s + f.ini, 0), R.filas.reduce((s, f) => s + f.rec, 0), R.filas.reduce((s, f) => s + f.n, 0), R.filas.reduce((s, f) => s + f.fin, 0)];
+  [3, 4, 5, 6].forEach((c, k) => res.set(r, c, tot[k], X.TOT_V, z >= a ? `SUM(${colL(c)}${a}:${colL(c)}${z})` : null));
+  r += 2;
+  res.unir(r++, 0, r - 1, 6, `Viajes válidos: ${R.total}    ·    Viajes anulados: ${R.anulados}    ·    Placas distintas: ${new Set(R.todos.filter(v => !v.anulado).map(v => v.clave)).size}`, X.NOTA);
+  if (R.sinEmp.length) res.unir(r++, 0, r - 1, 6, `Atención: ${R.sinEmp.length} viaje(s) sin empresa asignada (ver hoja Detalle).`, X.NOTA);
+  res.unir(r, 0, r, 6, sello(), X.NOTA);
+  hojas.push(res);
+  // ---- Una hoja por empresa con movimiento en el día
+  for (const f of R.filas.filter(f => f.n || f.rec)) {
+    const h = new Hoja(nombreHoja(f.e.nombre, usados), [8, 22, 14, 20]);
+    h.unir(1, 0, 1, 3, 'REGISTRO DIARIO DE VIAJES', X.TIT); h.alto(1, 26);
+    h.unir(2, 0, 2, 3, linea2(), X.SUB);
+    h.unir(3, 0, 3, 3, 'Fecha: ' + fechaTxt(dia), X.SUB);
+    let q = 5;
+    const fila = (etq, val) => { h.unir(q, 0, q, 1, etq, X.ETQ); h.unir(q, 2, q, 3, val, X.VAL); h.alto(q, 18); return q++; };
+    fila('Cliente', f.e.nombre); fila('RUC', f.e.ruc || ''); fila('Contacto', f.e.contacto || '');
+    const qIni = fila('Saldo inicial (viajes)', f.ini);
+    const qRec = f.rec ? fila('Recargas del día (viajes)', f.rec) : null;
+    q++;
+    ['Ítem', 'N° de placa', 'N° de viajes', 'Horario (primer – último)'].forEach((t, c) => h.set(q, c, t, X.CAB));
+    h.alto(q, 30); q++;
+    const pa = q;
+    porPlaca(f.lista).forEach((p, i) => {
+      h.set(q, 0, i + 1, X.CC); h.set(q, 1, p.placa, X.CC); h.set(q, 2, p.n, X.CC);
+      h.set(q, 3, p.n > 1 ? `${horaTxt(p.ini)} – ${horaTxt(p.fin)}` : horaTxt(p.ini), X.CC); q++;
+    });
+    const pz = q - 1;
+    h.unir(q, 0, q, 1, 'TOTAL DE VIAJES', X.TOT_E); h.set(q, 2, f.n, X.TOT_V, pz >= pa ? `SUM(C${pa}:C${pz})` : null); h.set(q, 3, null, X.TOT_V);
+    const qTot = q++;
+    h.unir(q, 0, q, 1, 'SALDO FINAL (viajes)', X.FIN_E);
+    h.set(q, 2, f.fin, f.fin < 0 ? X.FIN_ROJO : X.FIN_V, `C${qIni}${qRec ? `+C${qRec}` : ''}-C${qTot}`); h.set(q, 3, null, X.FIN_V);
+    q += 2;
+    h.unir(q, 0, q, 3, sello(), X.NOTA);
+    hojas.push(h);
+  }
+  // ---- Detalle (auditoría)
+  const det = new Hoja('Detalle', [6, 10, 12, 32, 40, 10, 26]);
+  det.unir(1, 0, 1, 6, 'DETALLE DE VIAJES — ' + fechaTxt(dia), X.TIT); det.alto(1, 26);
+  ['N°', 'Hora', 'Placa', 'Empresa', 'Foto', 'Estado', 'Motivo de anulación'].forEach((t, c) => det.set(3, c, t, X.CAB));
+  let w = 4;
+  R.todos.forEach((v, i) => {
+    det.set(w, 0, i + 1, X.CC); det.set(w, 1, horaTxt(v.ts) + ':' + pad(new Date(v.ts).getSeconds()), X.CC); det.set(w, 2, v.placa, X.CC); det.set(w, 3, nombreEmp(v.emp), X.CL);
+    det.set(w, 4, v.foto ? nombreFoto(v) : '—', X.CL); det.set(w, 5, v.anulado ? 'Anulado' : 'Válido', v.anulado ? X.CC_ROJO : X.CC);
+    det.set(w, 6, v.motivo || '', X.CL); w++;
+  });
+  hojas.push(det);
+  return hojas;
+}
+/*LOGICA-FIN*/
+
+/* ============================================================ base de datos (IndexedDB) */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let db;
+function abrirDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('control-volquetes', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore('empresas', {keyPath: 'id'});
+      d.createObjectStore('placas', {keyPath: 'clave'});
+      d.createObjectStore('movs', {keyPath: 'id'});
+      d.createObjectStore('viajes', {keyPath: 'id'}).createIndex('dia', 'dia');
+      d.createObjectStore('fotos', {keyPath: 'id'});
+      d.createObjectStore('dias', {keyPath: 'dia'});
+      d.createObjectStore('cfg', {keyPath: 'k'});
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function tx(store, mode, fn) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, mode), s = t.objectStore(store);
+    let out; const r = fn(s);
+    if (r) r.onsuccess = () => { out = r.result; };
+    t.oncomplete = () => res(out);
+    t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  });
+}
+const dbPut = (st, v) => tx(st, 'readwrite', s => s.put(v));
+const dbGet = (st, k) => tx(st, 'readonly', s => s.get(k));
+const dbDel = (st, k) => tx(st, 'readwrite', s => s.delete(k));
+const dbAll = st => tx(st, 'readonly', s => s.getAll());
+const dbKeys = st => tx(st, 'readonly', s => s.getAllKeys());
+const dbClear = st => tx(st, 'readwrite', s => s.clear());
+async function cargarTodo() {
+  E = await dbAll('empresas');
+  P = new Map((await dbAll('placas')).map(p => [p.clave, p]));
+  M = await dbAll('movs');
+  V = await dbAll('viajes');
+  D = new Map((await dbAll('dias')).map(d => [d.dia, d]));
+  const c = await dbGet('cfg', 'cfg'); if (c) CFG = Object.assign(CFG, c.v);
+}
+const guardarCfg = () => dbPut('cfg', {k: 'cfg', v: CFG});
+const cerrado = dia => !!(D.get(dia) && D.get(dia).cerrado);
+
+/* ============================================================ estado de pantalla */
+let S = {view: 'registrar'};
+try { S = Object.assign(S, JSON.parse(sessionStorage.getItem('cv_estado') || '{}')); } catch (e) {}
+function setS(o, sinRender) { Object.assign(S, o); sessionStorage.setItem('cv_estado', JSON.stringify(S)); if (!sinRender) render(); }
+// Viaje en preparación. ts = hora de la foto; lec = resultado de la lectura de placa; escrita = el vigía tocó el campo.
+const R = {foto: null, url: '', placa: '', emp: null, ts: null, lec: null, escrita: false};
+function limpiarR() { if (R.url) URL.revokeObjectURL(R.url); Object.assign(R, {foto: null, url: '', placa: '', emp: null, ts: null, lec: null, escrita: false}); }
+
+/* ============================================================ fotos */
+// Pone fecha, hora, placa y empresa sobre la foto (evidencia).
+async function sellar(blob, texto) {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    const g = c.getContext('2d'); g.drawImage(bmp, 0, 0); bmp.close && bmp.close();
+    const fs = Math.max(16, Math.round(c.width / 32)), h = Math.round(fs * 1.8);
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, c.height - h, c.width, h);
+    g.fillStyle = '#fff'; g.font = `bold ${fs}px sans-serif`; g.textBaseline = 'middle';
+    g.fillText(texto, Math.round(fs * 0.6), c.height - h / 2, c.width - fs);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+  } catch (e) { return blob; }
+}
+async function miniatura(blob) {
+  try {
+    const bmp = await createImageBitmap(blob, {resizeWidth: 120, resizeQuality: 'medium'});
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    c.getContext('2d').drawImage(bmp, 0, 0); bmp.close && bmp.close();
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.7));
+  } catch (e) { return null; }
+}
+const urls = new Map();
+async function urlMini(id) {
+  if (urls.has(id)) return urls.get(id);
+  const f = await dbGet('fotos', id);
+  const u = f ? URL.createObjectURL(f.thumb || f.blob) : '';
+  urls.set(id, u); return u;
+}
+async function pintarMinis() { for (const img of document.querySelectorAll('img[data-foto]')) img.src = await urlMini(img.dataset.foto); }
+const aBlob = (cv, q = 0.72) => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+function lienzo(fuente, sx, sy, sw, sh, ancho) {
+  const k = Math.min(1, ancho / sw), c = document.createElement('canvas');
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  c.getContext('2d').drawImage(fuente, sx, sy, sw, sh, 0, 0, c.width, c.height); return c;
+}
+
+/* ============================================================ lector de placas (OCR sin internet) */
+let ocrP = null, ocrEstado = 'sin cargar';
+function ocrListo() {
+  if (!ocrP) ocrP = (async () => {
+    if (typeof Tesseract === 'undefined') throw new Error('lector no disponible');
+    ocrEstado = 'cargando…';
+    const base = new URL('ocr/', location.href).href;
+    const w = await Tesseract.createWorker('eng', 1, {workerPath: base + 'worker.min.js', corePath: base, langPath: base, gzip: true, workerBlobURL: false});
+    await w.setParameters({tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-', preserve_interword_spaces: '0'});
+    ocrEstado = 'listo'; return w;
+  })().catch(e => { ocrP = null; ocrEstado = 'error: ' + (e.message || e); throw e; });
+  return ocrP;
+}
+// Gris + estirar contraste: ayuda con placas sucias o con sombra.
+function prepararOCR(cv) {
+  const c = lienzo(cv, 0, 0, cv.width, cv.height, 640), g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+  const hist = new Uint32Array(256), n = d.length / 4;
+  for (let i = 0; i < d.length; i += 4) { const y = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0; d[i] = y; hist[y]++; }
+  let lo = 0, hi = 255, acc = 0; while (lo < 255 && (acc += hist[lo]) < n * 0.02) lo++; acc = 0; while (hi > 0 && (acc += hist[hi]) < n * 0.02) hi--;
+  const k = 255 / Math.max(1, hi - lo);
+  for (let i = 0; i < d.length; i += 4) { const y = Math.max(0, Math.min(255, (d[i] - lo) * k)); d[i] = d[i + 1] = d[i + 2] = y; }
+  g.putImageData(im, 0, 0); return c;
+}
+function girar(cv, grados) {
+  const a = grados * Math.PI / 180, c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.translate(c.width / 2, c.height / 2); g.rotate(a); g.drawImage(cv, -cv.width / 2, -cv.height / 2); return c;
+}
+// Prueba varias formas (recta y girada; bloque o una línea) y se detiene en cuanto la lectura es buena.
+async function leerPlaca(cv) {
+  const w = await ocrListo(), img = prepararOCR(cv);
+  let texto = '', res = resolverLectura([], P);
+  for (const grados of [0, -5, 5, -10, 10]) {
+    const im = grados ? girar(img, grados) : img;
+    for (const psm of ['6', '7']) {
+      await w.setParameters({tessedit_pageseg_mode: psm});
+      const {data} = await w.recognize(im);
+      texto += data.text + '\n';
+      const cands = candidatosPlaca(texto); res = resolverLectura(cands, P);
+      if (res.estado === 'conocida' || (cands.length && cands[0].costo <= 0)) return Object.assign(res, {texto: texto.trim()});
+    }
+  }
+  return Object.assign(res, {texto: texto.trim(), dudosa: true});
+}
+
+/* ============================================================ cámara de la app (con recuadro para la placa) */
+let flujo = null;
+async function abrirCamara() {
+  const i = $('#placa'); if (i) R.placa = i.value;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || CFG.camaraSistema) { camaraSistema(); return; }
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}});
+    const v = $('#video'); v.srcObject = flujo; $('#camara').hidden = false; await v.play().catch(() => {});
+  } catch (e) { cerrarCamara(); toast('No se pudo abrir la cámara de la app; se usa la del celular.'); camaraSistema(); }
+}
+function cerrarCamara() { if (flujo) flujo.getTracks().forEach(t => t.stop()); flujo = null; $('#video').srcObject = null; $('#camara').hidden = true; }
+function camaraSistema() { cerrarCamara(); $('#cam').value = ''; $('#cam').click(); }
+$('#camCerrar').onclick = cerrarCamara;
+$('#camSistema').onclick = camaraSistema;
+$('#camDisparar').onclick = async () => {
+  const ts = Date.now(), v = $('#video'), W = v.videoWidth, H = v.videoHeight;
+  if (!W) return;
+  const vr = v.getBoundingClientRect(), gr = $('#guia').getBoundingClientRect(), k = Math.max(vr.width / W, vr.height / H);
+  const ox = vr.left + (vr.width - W * k) / 2, oy = vr.top + (vr.height - H * k) / 2;
+  let x = (gr.left - ox) / k, y = (gr.top - oy) / k, w = gr.width / k, h = gr.height / k;
+  x -= w * 0.06; y -= h * 0.12; w *= 1.12; h *= 1.24;
+  x = Math.max(0, x); y = Math.max(0, y); w = Math.min(W - x, w); h = Math.min(H - y, h);
+  const recorte = lienzo(v, x, y, w, h, 900), completa = lienzo(v, 0, 0, W, H, 1280);
+  cerrarCamara();
+  nuevaFoto(await aBlob(completa), recorte, ts);
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden && flujo) cerrarCamara(); });
+// Cámara del sistema (respaldo): la hora es la de la foto si el celular la informa.
+$('#cam').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const ts = f.lastModified && Math.abs(Date.now() - f.lastModified) < 30 * 60000 ? f.lastModified : Date.now();
+  toast('Procesando foto…', null, null, 0);
+  let blob = f, recorte = null;
+  try {
+    const bmp = await createImageBitmap(f, {imageOrientation: 'from-image'});
+    const completa = lienzo(bmp, 0, 0, bmp.width, bmp.height, 1280);
+    recorte = lienzo(bmp, bmp.width * 0.1, bmp.height * 0.25, bmp.width * 0.8, bmp.height * 0.5, 1000);
+    bmp.close && bmp.close(); blob = await aBlob(completa);
+  } catch (err) {}
+  ocultarToast();
+  nuevaFoto(blob, recorte, ts);
+});
+async function nuevaFoto(blob, recorte, ts) {
+  if (R.url) URL.revokeObjectURL(R.url);
+  Object.assign(R, {foto: blob, url: URL.createObjectURL(blob), ts, emp: null, placa: '', escrita: false, lec: recorte ? {estado: 'leyendo'} : null});
+  setS({view: 'registrar'});
+  if (!recorte) { const i = $('#placa'); if (i) i.focus(); return; }
+  let lec;
+  try { lec = await leerPlaca(recorte); } catch (e) { lec = {estado: 'error', placa: '', sugerencias: []}; }
+  if (R.ts !== ts) return;                 // ya se tomó otra foto
+  R.lec = lec;
+  if (lec.placa && !R.escrita) R.placa = lec.placa;
+  if (S.view !== 'registrar') return;
+  const i = $('#placa');
+  if (i && !R.escrita) i.value = R.placa;
+  actualizarPlaca();
+  if (i && !lec.placa) i.focus();
+}
+
+/* ============================================================ avisos, modal */
+let tToast;
+function toast(html, accion, fn, ms = 5000) {
+  const t = $('#toast'); clearTimeout(tToast);
+  t.innerHTML = `<div class="grow">${html}</div>${accion ? `<button id="tAcc">${esc(accion)}</button>` : ''}`;
+  t.hidden = false;
+  if (accion) $('#tAcc').onclick = () => { ocultarToast(); fn(); };
+  if (ms) tToast = setTimeout(ocultarToast, ms);
+}
+function ocultarToast() { $('#toast').hidden = true; }
+function modal(html) { const m = $('#modal'); m.innerHTML = `<div class="sheet">${html}</div>`; m.hidden = false; }
+function cerrarModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') cerrarModal(); });
+function confirmar(texto, si = 'Sí, continuar', peligro = false) {
+  return new Promise(res => {
+    modal(`<p>${texto}</p><button class="btn ${peligro ? 'danger' : 'prim'}" id="mSi">${esc(si)}</button><button class="btn" id="mNo">Cancelar</button>`);
+    $('#mSi').onclick = () => { cerrarModal(); res(true); };
+    $('#mNo').onclick = () => { cerrarModal(); res(false); };
+  });
+}
+function pedirTexto(titulo, valor = '', tipo = 'text', ayuda = '') {
+  return new Promise(res => {
+    modal(`<h2>${titulo}</h2>${ayuda ? `<p class="muted">${ayuda}</p>` : ''}<input type="${tipo}" id="mTxt" value="${esc(valor)}">
+      <button class="btn prim" id="mSi" style="margin-top:8px">Aceptar</button><button class="btn" id="mNo">Cancelar</button>`);
+    const i = $('#mTxt'); setTimeout(() => { i.focus(); i.select && i.select(); }, 50);
+    const ok = () => { const v = i.value; cerrarModal(); res(v); };
+    $('#mSi').onclick = ok; i.onkeydown = e => { if (e.key === 'Enter') ok(); };
+    $('#mNo').onclick = () => { cerrarModal(); res(null); };
+  });
+}
+// Elegir la empresa de una placa (o crear una nueva al vuelo).
+function elegirEmpresa(placa, actual) {
+  return new Promise(res => {
+    const activas = E.filter(e => e.activo !== false).sort(porNombre);
+    const lista = filtro => activas.filter(e => !filtro || e.nombre.toLowerCase().includes(filtro.toLowerCase()))
+      .map(e => `<button class="btn ${e.id === actual ? 'prim' : ''}" data-emp="${e.id}">🏢 ${esc(e.nombre)} <span class="muted small">· saldo ${saldoActual(e.id)}</span></button>`).join('')
+      || '<p class="muted">No hay empresas con ese nombre.</p>';
+    modal(`<h2>¿De qué empresa es ${esc(placa)}?</h2>
+      ${activas.length > 6 ? '<input type="text" id="mBus" placeholder="Buscar empresa…">' : ''}
+      <div id="mLista">${lista('')}</div>
+      <button class="btn" id="mNueva">➕ Nueva empresa</button><button class="btn" id="mNo">Cancelar</button>`);
+    const sheet = $('#modal .sheet');
+    sheet.addEventListener('click', e => { const b = e.target.closest('[data-emp]'); if (b) { cerrarModal(); res(b.dataset.emp); } });
+    if ($('#mBus')) $('#mBus').oninput = e => { $('#mLista').innerHTML = lista(e.target.value); };
+    $('#mNo').onclick = () => { cerrarModal(); res(null); };
+    $('#mNueva').onclick = async () => {
+      const nom = await pedirTexto('Nombre de la nueva empresa', '', 'text', 'Después puede completar RUC, contacto y saldo en la pestaña Empresas.');
+      if (!nom || !nom.trim()) { res(null); return; }
+      const e = await crearEmpresa({nombre: nom.trim().toUpperCase()}); res(e.id);
+    };
+  });
+}
+
+/* ============================================================ operaciones */
+async function crearEmpresa({nombre, ruc = '', contacto = '', saldo = 0, placas = []}) {
+  const e = {id: uid(), nombre, ruc, contacto, desde: hoy(), activo: true};
+  E.push(e); await dbPut('empresas', e);
+  const m = {id: uid(), emp: e.id, dia: hoy(), tipo: 'inicial', cant: Number(saldo) || 0, nota: 'Saldo inicial', ts: Date.now()};
+  M.push(m); await dbPut('movs', m);
+  for (const p of placas) await asignarPlaca(p, e.id);
+  return e;
+}
+async function asignarPlaca(placa, emp) {
+  const k = clavePlaca(placa); if (k.length < 4) return;
+  const p = {clave: k, placa: normPlaca(placa), emp}; P.set(k, p); await dbPut('placas', p);
+}
+async function registrar(texto, desdeChip) {
+  const ts = R.foto && R.ts ? R.ts : Date.now(), dia = diaDe(ts);   // hora = la de la foto
+  if (cerrado(dia)) { toast('El día de la foto está cerrado. Reábralo en <b>Cierre</b> para registrar más viajes.'); return; }
+  const placa = normPlaca(texto), k = clavePlaca(placa);
+  if (k.length < 5) { toast('Escriba la placa completa (ej. ABC-123).'); const i = $('#placa'); if (i) i.focus(); return; }
+  if (CFG.fotoObligatoria && !R.foto && !desdeChip) { toast('Primero tome la foto de la placa.', '📷 Foto', abrirCamara); return; }
+  let emp = (!desdeChip && R.emp) || (P.get(k) || {}).emp;
+  if (!emp || !empDe(emp)) { emp = await elegirEmpresa(placa); if (!emp) return; }
+  if (!P.has(k) || P.get(k).emp !== emp) await asignarPlaca(placa, emp);
+  const previos = V.filter(v => v.clave === k && !v.anulado);
+  const ult = previos.reduce((a, v) => (!a || v.ts > a.ts ? v : a), null);
+  if (ult && Math.abs(ts - ult.ts) < CFG.minDup * 60000) {
+    const min = Math.round(Math.abs(ts - ult.ts) / 60000);
+    if (!await confirmar(`<b>${esc(placa)}</b> ya se registró hace ${min} min (${horaTxt(ult.ts)}). ¿Es otro viaje?`, 'Sí, registrar otro viaje')) return;
+  }
+  let fotoId = null;
+  if (R.foto) {
+    fotoId = uid();
+    const blob = await sellar(R.foto, `${fechaTxt(diaDe(ts))} ${horaTxt(ts)} · ${placa} · ${nombreEmp(emp)}`);
+    await dbPut('fotos', {id: fotoId, blob, thumb: await miniatura(blob), ts});
+  }
+  const v = {id: uid(), ts, dia, placa, clave: k, emp, foto: fotoId, anulado: false, motivo: ''};
+  V.push(v); await dbPut('viajes', v);
+  limpiarR();
+  const n = viajesDe(dia).filter(x => x.emp === emp && !x.anulado).length, s = saldoActual(emp);
+  render();
+  toast(`✔ <b>${esc(placa)}</b> · ${esc(nombreEmp(emp))} — viaje ${n} de hoy${s <= 0 ? ` <span style="color:#ffb27a">· ⚠ saldo ${s}</span>` : ` · saldo ${s}`}`,
+    'Deshacer', async () => { await borrarViaje(v); render(); toast('Viaje deshecho.'); }, 6000);
+}
+async function borrarViaje(v) {
+  V = V.filter(x => x !== v); await dbDel('viajes', v.id);
+  if (v.foto) await dbDel('fotos', v.foto);
+}
+async function generarExcel(dia) {
+  const blob = await xlsx(hojasDia(dia));
+  const nombre = `Reporte_Viajes_${fechaTxt(dia).replace(/\//g, '-')}.xlsx`;
+  return {blob, nombre};
+}
+async function generarZipFotos(dia, progreso) {
+  const ents = [];
+  for (const v of viajesDe(dia)) {
+    if (!v.foto) continue;
+    const f = await dbGet('fotos', v.foto); if (!f) continue;
+    ents.push({path: (v.anulado ? 'Anulados/' : '') + nombreFoto(v), blob: f.blob, fecha: new Date(v.ts)});
+  }
+  if (!ents.length) return null;
+  const blob = await hacerZip(ents, progreso);
+  return {blob, nombre: `Fotos_Viajes_${fechaTxt(dia).replace(/\//g, '-')}.zip`, n: ents.length};
+}
+function zonaDescarga(zona, {blob, nombre}, titulo) {
+  const url = URL.createObjectURL(blob), file = new File([blob], nombre, {type: blob.type});
+  const idc = 'c' + uid();
+  zona.innerHTML = `<div class="card"><div class="ok">✔ ${esc(titulo)} (${(blob.size / 1024 / 1024).toFixed(2)} MB)</div><div class="muted small">${esc(nombre)}</div>
+    <a class="btn prim" style="margin-top:8px" href="${url}" download="${esc(nombre)}">⬇ Guardar en Descargas</a>
+    <button class="btn" style="width:100%;margin-top:6px" id="${idc}">📤 Compartir (WhatsApp, Drive, correo…)</button></div>`;
+  $('#' + idc).onclick = async () => {
+    if (!navigator.canShare || !navigator.canShare({files: [file]})) { toast('Este celular no permite compartir el archivo desde la app. Use ⬇ Guardar en Descargas y compártalo desde la app Archivos.', null, null, 8000); return; }
+    try { await navigator.share({files: [file], title: nombre}); } catch (e) { if (e && e.name !== 'AbortError') toast('No se pudo compartir: ' + esc(e.name || e)); }
+  };
+}
+
+/* ============================================================ vistas */
+function cabecera(t, atras) { $('#titulo').textContent = t; $('#atras').hidden = !atras; }
+const TABS = {registrar: 'registrar', viajes: 'viajes', empresas: 'empresas', empresa: 'empresas', cierre: 'cierre', dia: 'cierre', ajustes: ''};
+function render() {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === TABS[S.view]));
+  ({registrar: vRegistrar, viajes: vViajes, empresas: vEmpresas, empresa: vEmpresa, cierre: vCierre, dia: vDia, ajustes: vAjustes}[S.view] || vRegistrar)();
+  pintarMinis();
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { window.scrollTo(0, 0); setS({view: b.dataset.tab}); } });
+$('#ajustes').onclick = () => setS({view: 'ajustes'});
+$('#atras').onclick = () => setS({view: {empresa: 'empresas', dia: 'cierre', ajustes: 'registrar'}[S.view] || 'registrar'});
+
+const miniHTML = v => v.foto ? `<img data-foto="${v.foto}" alt="">` : `<div class="sinf">—</div>`;
+
+function vRegistrar() {
+  cabecera('Control de Volquetes');
+  const dia = hoy(), vs = viajesDe(dia).filter(v => !v.anulado);
+  const pendientes = [...new Set(V.map(v => v.dia))].filter(d => d < dia && !cerrado(d)).sort();
+  const porEmp = new Map(); vs.forEach(v => porEmp.set(v.emp, (porEmp.get(v.emp) || 0) + 1));
+  const frec = new Map(); vs.forEach(v => frec.set(v.clave, (frec.get(v.clave) || 0) + 1));
+  const top = [...frec.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+  app.innerHTML = `
+  ${!E.length ? `<div class="card alerta">👋 Primero cargue las empresas clientes (RUC, contacto, saldo en viajes) en <b>🏢 Empresas</b>. También puede crearlas aquí cuando aparezca una placa nueva.</div>` : ''}
+  ${pendientes.length ? `<div class="card alerta">⚠ Días sin cerrar: ${pendientes.map(fechaTxt).join(', ')} <button class="btn sm" data-act="irCierre">Ir a cierre</button></div>` : ''}
+  ${cerrado(dia) ? `<div class="card alerta">🔒 El día de hoy está cerrado. Para registrar más viajes, reábralo en <b>Cierre</b>.</div>` : ''}
+  <div class="card"><div class="cont"><b>${vs.length}</b><span>viajes hoy · ${porEmp.size} empresas · ${frec.size} placas</span></div>
+    <div class="muted small">${fechaTxt(dia)}${CFG.punto ? ' · ' + esc(CFG.punto) : ''}</div></div>
+  <div class="card">
+    ${R.foto ? `<img class="foto" src="${R.url}" alt="">
+      <div class="row" style="margin-top:6px"><span class="hora grow">🕒 ${R.ts ? horaTxt(R.ts) + ':' + pad(new Date(R.ts).getSeconds()) : ''}</span><button class="btn sm" data-act="foto">📷 Repetir</button><button class="btn sm danger" data-act="quitarFoto">Quitar</button></div>
+      <div id="lec"></div>`
+    : `<button class="btn acc big" data-act="foto">📷 Foto de la placa</button><div class="muted small" style="margin-top:4px">La placa se lee sola de la foto y la hora queda registrada al tomarla.</div>`}
+    <label class="f">Placa</label>
+    <input type="text" id="placa" class="placa" value="${esc(R.placa)}" placeholder="ABC-123" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="10">
+    <div id="empInfo"></div>
+    <div id="sug" class="sug"></div>
+    <button class="btn prim big" style="margin-top:10px" data-act="registrar">✔ Registrar viaje</button>
+  </div>
+  ${top.length ? `<h2>Toque para sumar +1 viaje</h2><div class="chips">${top.map(([k, n]) => `<button class="chip" data-act="mas" data-id="${k}">${esc(P.get(k) ? P.get(k).placa : k)} <small>×${n}</small></button>`).join('')}</div>` : ''}
+  ${vs.length ? `<h2>Últimos registros</h2><div class="card lista">${vs.slice(-5).reverse().map(v => `<div class="it" data-act="verViaje" data-id="${v.id}">${miniHTML(v)}
+    <div class="grow"><span class="pl">${esc(v.placa)}</span><div class="muted small">${esc(nombreEmp(v.emp))}</div></div><span class="muted">${horaTxt(v.ts)}</span></div>`).join('')}</div>` : ''}`;
+  const inp = $('#placa');
+  inp.addEventListener('input', () => { R.placa = inp.value.toUpperCase(); R.escrita = true; if (R.emp) R.emp = null; actualizarPlaca(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); registrar(inp.value); } });
+  actualizarPlaca();
+}
+function htmlLectura() {
+  const l = R.lec; if (!l) return '';
+  if (l.estado === 'leyendo') return `<div class="lectura">🔎 Leyendo la placa…</div>`;
+  const sug = (l.sugerencias || []).map(x => `<button class="chip" data-act="usarLec" data-id="${esc(x)}">${esc(x)}</button>`).join(' ');
+  if (l.estado === 'conocida') return `<div class="lectura ok">✔ Placa leída de la foto: <b>${esc(l.placa)}</b> (ya registrada). Revise y registre.</div>`;
+  if (l.estado === 'nueva') return `<div class="lectura warn">${l.dudosa ? '⚠ Lectura dudosa' : 'Leída'}: <b>${esc(l.placa)}</b> · no está registrada. Compárela con la foto y corríjala si hace falta.${sug ? `<div class="chips" style="margin-top:6px">¿Quizás? ${sug}</div>` : ''}</div>`;
+  return `<div class="lectura warn">${l.estado === 'error' ? 'El lector de placas no está disponible.' : 'No se pudo leer la placa.'} Escríbala abajo.</div>`;
+}
+function actualizarPlaca() {
+  const k = clavePlaca(R.placa), sug = $('#sug'), info = $('#empInfo'); if (!sug) return;
+  const lec = $('#lec'); if (lec) lec.innerHTML = htmlLectura();
+  const p = P.get(k), emp = R.emp || (p && p.emp);
+  if (emp && empDe(emp)) {
+    const s = saldoActual(emp);
+    info.innerHTML = `<div class="row" style="margin-top:8px"><div class="grow">🏢 <b>${esc(nombreEmp(emp))}</b> <span class="${s <= 0 ? 'neg' : 'muted'} small">· saldo ${s}</span></div>
+      <button class="btn sm" data-act="cambiarEmpR">Cambiar</button></div>`;
+  } else if (k.length >= 5) {
+    info.innerHTML = `<div class="row" style="margin-top:8px"><div class="grow warn">Placa nueva</div><button class="btn sm" data-act="cambiarEmpR">Elegir empresa</button></div>`;
+  } else info.innerHTML = '';
+  if (k.length >= 2 && !(p && k.length >= 6)) {
+    const ms = [...P.values()].filter(x => x.clave.includes(k) && x.clave !== k).sort((a, b) => (a.clave.startsWith(k) ? 0 : 1) - (b.clave.startsWith(k) ? 0 : 1) || a.clave.localeCompare(b.clave)).slice(0, 6);
+    sug.innerHTML = ms.map(x => `<button class="btn" data-act="sug" data-id="${x.clave}"><span class="pl">${esc(x.placa)}</span> <span class="muted small">· ${esc(nombreEmp(x.emp))}</span></button>`).join('');
+  } else sug.innerHTML = '';
+}
+
+function vViajes() {
+  const dia = S.diaVer || hoy();
+  cabecera('Viajes del día');
+  const todos = viajesDe(dia), f = (S.filtro || '').toUpperCase().trim();
+  const vis = todos.filter(v => !f || v.clave.includes(clavePlaca(f)) || nombreEmp(v.emp).toUpperCase().includes(f)).reverse();
+  const val = todos.filter(v => !v.anulado).length;
+  app.innerHTML = `<div class="card"><div class="row"><input type="date" id="fecha" value="${dia}" class="grow" style="width:auto">
+    ${dia !== hoy() ? `<button class="btn sm" data-act="diaHoy">Hoy</button>` : ''}</div>
+    <div class="muted small" style="margin-top:6px">${val} válidos · ${todos.length - val} anulados ${cerrado(dia) ? '· <span class="est ce">Cerrado</span>' : ''}</div>
+    <input type="text" id="filtro" placeholder="Buscar placa o empresa…" value="${esc(S.filtro || '')}" style="margin-top:8px"></div>
+  <div class="card lista" id="listaV">${vis.map(v => `<div class="it ${v.anulado ? 'anulado' : ''}" data-act="verViaje" data-id="${v.id}">${miniHTML(v)}
+    <div class="grow"><span class="pl">${esc(v.placa)}</span><div class="muted small">${esc(nombreEmp(v.emp))}${v.anulado ? ' · ANULADO' + (v.motivo ? ': ' + esc(v.motivo) : '') : ''}</div></div>
+    <span class="muted">${horaTxt(v.ts)}</span></div>`).join('') || '<p class="muted">No hay viajes.</p>'}</div>`;
+  $('#fecha').onchange = e => setS({diaVer: e.target.value || hoy()});
+  $('#filtro').oninput = e => { S.filtro = e.target.value; clearTimeout(vViajes.t); vViajes.t = setTimeout(() => { setS({}); const i = $('#filtro'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+}
+async function verViaje(id) {
+  const v = V.find(x => x.id === id); if (!v) return;
+  const bloqueado = cerrado(v.dia);
+  let img = '';
+  if (v.foto) { const f = await dbGet('fotos', v.foto); if (f) img = `<img src="${URL.createObjectURL(f.blob)}" alt="">`; }
+  modal(`${img}<h2><span class="pl">${esc(v.placa)}</span> · ${esc(nombreEmp(v.emp))}</h2>
+    <p class="muted">${fechaTxt(v.dia)} ${horaTxt(v.ts)}${v.anulado ? ` · <b class="neg">ANULADO</b>${v.motivo ? ': ' + esc(v.motivo) : ''}` : ''}</p>
+    ${bloqueado ? '<p class="warn">Día cerrado: para corregir, reábralo en Cierre.</p>' : `
+    <button class="btn" id="mPlaca">✏ Corregir placa</button>
+    <button class="btn" id="mEmp">🏢 Cambiar empresa</button>
+    ${v.anulado ? '<button class="btn" id="mRest">↩ Restaurar viaje</button>' : '<button class="btn danger" id="mAnu">🚫 Anular viaje</button>'}`}
+    <button class="btn" id="mNo">Cerrar</button>`);
+  $('#mNo').onclick = cerrarModal;
+  if (bloqueado) return;
+  $('#mPlaca').onclick = async () => {
+    const t = await pedirTexto('Placa correcta', v.placa); if (t == null) return;
+    const placa = normPlaca(t), k = clavePlaca(placa); if (k.length < 5) { toast('Placa incompleta.'); return; }
+    let emp = (P.get(k) || {}).emp;
+    if (!emp) { emp = await elegirEmpresa(placa, v.emp); if (!emp) return; await asignarPlaca(placa, emp); }
+    Object.assign(v, {placa, clave: k, emp}); await dbPut('viajes', v); render(); toast('Placa corregida.');
+  };
+  $('#mEmp').onclick = async () => {
+    const emp = await elegirEmpresa(v.placa, v.emp); if (!emp) return;
+    v.emp = emp; await dbPut('viajes', v); await asignarPlaca(v.placa, emp);
+    render(); toast(`${esc(v.placa)} queda asignada a ${esc(nombreEmp(emp))} (también para los próximos viajes).`);
+  };
+  if ($('#mAnu')) $('#mAnu').onclick = async () => {
+    const m = await pedirTexto('Motivo de la anulación', '', 'text', 'Ej.: registro duplicado, placa equivocada, no descargó.'); if (m == null) return;
+    v.anulado = true; v.motivo = m.trim(); await dbPut('viajes', v); render(); toast('Viaje anulado (queda en el detalle del Excel).');
+  };
+  if ($('#mRest')) $('#mRest').onclick = async () => { v.anulado = false; v.motivo = ''; await dbPut('viajes', v); cerrarModal(); render(); };
+}
+
+function vEmpresas() {
+  cabecera('Empresas');
+  const dia = hoy(), lista = [...E].sort((a, b) => (a.activo === false) - (b.activo === false) || porNombre(a, b));
+  app.innerHTML = `<div class="row"><button class="btn prim grow" data-act="nuevaEmp">➕ Nueva empresa</button><button class="btn" data-act="importar">📥 Importar lista</button></div>
+  <div class="card lista">${lista.map(e => {
+    const s = saldoActual(e.id), n = viajesDe(dia).filter(v => v.emp === e.id && !v.anulado).length, np = [...P.values()].filter(p => p.emp === e.id).length;
+    return `<div class="it" data-act="abrirEmp" data-id="${e.id}" style="${e.activo === false ? 'opacity:.5' : ''}"><div class="grow"><div class="nm">${esc(e.nombre)}</div>
+      <div class="muted small">${e.ruc ? 'RUC ' + esc(e.ruc) + ' · ' : ''}${np} placas · hoy ${n} viajes${e.activo === false ? ' · inactiva' : ''}</div></div>
+      <div style="text-align:right"><div class="${s <= 0 ? 'neg' : 'ok'}" style="font-size:20px">${s}</div><div class="muted small">saldo</div></div></div>`;
+  }).join('') || '<p class="muted">Aún no hay empresas.</p>'}</div>`;
+}
+function vEmpresa() {
+  const nueva = S.empId === 'nueva', e = nueva ? {nombre: '', ruc: '', contacto: ''} : empDe(S.empId);
+  if (!e) { setS({view: 'empresas'}); return; }
+  cabecera(nueva ? 'Nueva empresa' : e.nombre, true);
+  const placas = nueva ? [] : [...P.values()].filter(p => p.emp === e.id).sort((a, b) => a.placa.localeCompare(b.placa));
+  const movs = nueva ? [] : M.filter(m => m.emp === e.id).sort((a, b) => b.ts - a.ts);
+  const ini = movs.find(m => m.tipo === 'inicial');
+  app.innerHTML = `<div class="card">
+    <label class="f">Nombre del cliente</label><input type="text" id="eNom" value="${esc(e.nombre)}">
+    <label class="f">RUC</label><input type="text" id="eRuc" value="${esc(e.ruc)}" inputmode="numeric" maxlength="11">
+    <label class="f">Contacto (nombre y celular)</label><input type="text" id="eCon" value="${esc(e.contacto)}">
+    <label class="f">Saldo inicial (viajes)${ini ? ' · desde ' + fechaTxt(ini.dia) : ''}</label><input type="number" id="eSal" value="${ini ? ini.cant : 0}" inputmode="numeric">
+    ${nueva ? '<label class="f">Placas (separadas por espacio o coma)</label><input type="text" id="ePla" placeholder="ABC-123 D4E-567">' : ''}
+    <button class="btn prim big" style="margin-top:10px" data-act="guardarEmp">Guardar</button></div>
+  ${nueva ? '' : `
+  <div class="card"><div class="row"><div class="grow"><div class="muted small">Saldo actual</div><div class="${saldoActual(e.id) <= 0 ? 'neg' : 'ok'}" style="font-size:26px">${saldoActual(e.id)} viajes</div></div>
+    <button class="btn acc" data-act="recarga">➕ Recarga</button><button class="btn" data-act="ajuste">± Ajuste</button></div>
+    ${movs.filter(m => m.tipo !== 'inicial').length ? `<div class="muted small" style="margin-top:8px">${movs.filter(m => m.tipo !== 'inicial').slice(0, 10).map(m => `${fechaTxt(m.dia)} · ${m.tipo} ${m.cant > 0 ? '+' : ''}${m.cant}${m.nota ? ' · ' + esc(m.nota) : ''}`).join('<br>')}</div>` : ''}</div>
+  <div class="card"><h3>Placas (${placas.length})</h3>
+    <div class="chips" style="margin:8px 0">${placas.map(p => `<button class="chip" data-act="quitarPlaca" data-id="${p.clave}">${esc(p.placa)} ✕</button>`).join('') || '<span class="muted">Sin placas. Se agregan solas al registrar viajes.</span>'}</div>
+    <div class="row"><input type="text" id="nPla" class="grow" placeholder="Agregar placa" style="width:auto" autocapitalize="characters"><button class="btn" data-act="agregarPlaca">Agregar</button></div></div>
+  <button class="btn ${e.activo === false ? '' : 'danger'}" style="width:100%" data-act="activarEmp">${e.activo === false ? 'Reactivar empresa' : 'Desactivar empresa (deja de salir en la lista)'}</button>`}`;
+}
+function parsearImport(txt) {
+  return txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const c = l.split(/\t|;/).map(x => x.trim());
+    return {nombre: (c[0] || '').toUpperCase(), ruc: c[1] || '', contacto: c[2] || '', saldo: parseInt(c[3], 10) || 0,
+      placas: (c[4] || '').split(/[\s,]+/).filter(x => clavePlaca(x).length >= 5)};
+  }).filter(x => x.nombre && !/^(nombre|cliente|empresa)$/i.test(x.nombre));
+}
+
+function vCierre() {
+  cabecera('Cierre del día');
+  const dias = [...new Set([hoy(), ...V.map(v => v.dia), ...M.filter(m => m.tipo !== 'inicial').map(m => m.dia)])].sort().reverse();
+  app.innerHTML = `<p class="muted">Elija el día para ver el resumen y generar el Excel (hoja Resumen + una hoja por empresa).</p>
+  <div class="card lista">${dias.map(d => { const n = viajesDe(d).filter(v => !v.anulado).length;
+    return `<div class="it" data-act="abrirDia" data-id="${d}"><div class="grow"><div class="nm">${fechaTxt(d)}${d === hoy() ? ' (hoy)' : ''}</div><div class="muted small">${n} viajes</div></div>
+    <span class="est ${cerrado(d) ? 'ce">Cerrado' : 'ab">Abierto'}</span></div>`; }).join('')}</div>`;
+}
+function vDia() {
+  const dia = S.diaSel || hoy(), Rs = resumenDia(dia), c = cerrado(dia);
+  cabecera('Día ' + fechaTxt(dia), true);
+  const conMov = Rs.filas.filter(f => f.n || f.rec);
+  app.innerHTML = `<div class="card"><div class="row"><div class="grow"><div class="cont"><b>${Rs.total}</b><span>viajes válidos</span></div>
+    <div class="muted small">${Rs.anulados} anulados · ${conMov.length} empresas con movimiento</div></div><span class="est ${c ? 'ce">Cerrado' : 'ab">Abierto'}</span></div></div>
+  ${Rs.sinEmp.length ? `<div class="card alerta">⚠ ${Rs.sinEmp.length} viaje(s) sin empresa. Corríjalos en 📋 Viajes.</div>` : ''}
+  <div class="card" style="overflow-x:auto"><table class="t"><tr><th>Empresa</th><th>Saldo ini.</th><th>Viajes</th><th>Saldo fin.</th></tr>
+    ${Rs.filas.map(f => `<tr><td>${esc(f.e.nombre)}${f.rec ? ` <span class="muted small">(+${f.rec} recarga)</span>` : ''}</td><td>${f.ini}</td><td><b>${f.n}</b></td><td class="${f.fin < 0 ? 'neg' : ''}">${f.fin}</td></tr>`).join('')}
+    <tr class="tot"><td>TOTAL</td><td>${Rs.filas.reduce((s, f) => s + f.ini, 0)}</td><td>${Rs.total}</td><td>${Rs.filas.reduce((s, f) => s + f.fin, 0)}</td></tr></table></div>
+  ${c ? `<button class="btn prim big" data-act="excel">📊 Generar Excel</button>`
+    : `<button class="btn prim big" data-act="cerrarDia">🔒 Cerrar día y generar Excel</button>
+       <button class="btn" style="width:100%;margin-top:8px" data-act="excel">📊 Excel de avance (sin cerrar)</button>`}
+  <div id="zExcel"></div>
+  <button class="btn" style="width:100%;margin-top:8px" data-act="zipFotos">🗂 ZIP con las fotos del día</button>
+  <div id="zZip"></div>
+  ${c ? `<button class="btn danger" style="width:100%;margin-top:16px" data-act="reabrir">🔓 Reabrir día (para corregir)</button>` : ''}
+  <p class="muted small">Los saldos se calculan solos: el saldo final de un día es el saldo inicial del día siguiente. Cerrar el día bloquea las correcciones de ese día.</p>`;
+}
+async function vAjustes() {
+  cabecera('Ajustes', true);
+  let uso = '';
+  try { const est = await navigator.storage.estimate(); uso = `${(est.usage / 1048576).toFixed(0)} MB usados de ${(est.quota / 1048576 / 1024).toFixed(1)} GB disponibles`; } catch (e) {}
+  const nf = (await dbKeys('fotos')).length;
+  app.innerHTML = `<div class="card">
+    <label class="f">Empresa que opera el punto de control (sale en el Excel)</label><input type="text" id="cOpe" value="${esc(CFG.operador)}">
+    <label class="f">Punto de control / obra</label><input type="text" id="cPun" value="${esc(CFG.punto)}" placeholder="Ej.: Relleno Costa Verde - San Miguel">
+    <label class="f">Avisar posible duplicado si la misma placa vuelve antes de (minutos)</label><input type="number" id="cDup" value="${CFG.minDup}" inputmode="numeric">
+    <label class="sw"><span>Foto obligatoria para registrar (salvo con el botón +1)</span><input type="checkbox" id="cFot" ${CFG.fotoObligatoria ? 'checked' : ''}></label>
+    <label class="sw"><span>Usar la cámara del celular en vez de la cámara con recuadro (si la de la app falla)</span><input type="checkbox" id="cCam" ${CFG.camaraSistema ? 'checked' : ''}></label>
+    <p class="muted small">Lector de placas: <b>${esc(ocrEstado)}</b></p>
+    <button class="btn prim big" data-act="guardarCfg">Guardar ajustes</button></div>
+  <div class="card"><h3>Respaldo</h3><p class="muted small">Copia de empresas, placas, saldos y viajes (sin fotos). Guárdela cada semana fuera del celular.</p>
+    <button class="btn" style="width:100%" data-act="respaldo">💾 Exportar respaldo</button><div id="zResp"></div>
+    <button class="btn" style="width:100%;margin-top:6px" data-act="restaurar">📂 Restaurar desde un respaldo</button></div>
+  <div class="card"><h3>Espacio</h3><p class="muted small">${uso}${uso ? ' · ' : ''}${nf} fotos guardadas.</p>
+    <button class="btn danger" style="width:100%" data-act="liberar">🧹 Borrar fotos de días cerrados (más de 7 días)</button></div>
+  <p class="muted small" style="text-align:center">Control de Volquetes · prototipo v1 · funciona sin internet</p>`;
+}
+
+/* ============================================================ acciones */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  switch (act) {
+    case 'foto': abrirCamara(); break;
+    case 'usarLec': { R.placa = id; R.escrita = true; R.emp = null; const i = $('#placa'); if (i) i.value = id; actualizarPlaca(); break; }
+    case 'quitarFoto': limpiarFoto(); break;
+    case 'registrar': registrar($('#placa').value); break;
+    case 'sug': { const p = P.get(id); R.placa = p.placa; R.emp = null; const i = $('#placa'); i.value = p.placa; actualizarPlaca(); break; }
+    case 'mas': registrar((P.get(id) || {placa: id}).placa, true); break;
+    case 'cambiarEmpR': { const placa = normPlaca($('#placa').value); const emp = await elegirEmpresa(placa, R.emp || (P.get(clavePlaca(placa)) || {}).emp); if (emp) { R.emp = emp; actualizarPlaca(); } break; }
+    case 'verViaje': verViaje(id); break;
+    case 'irCierre': setS({view: 'cierre'}); break;
+    case 'diaHoy': setS({diaVer: hoy()}); break;
+    case 'nuevaEmp': setS({view: 'empresa', empId: 'nueva'}); break;
+    case 'abrirEmp': setS({view: 'empresa', empId: id}); break;
+    case 'guardarEmp': {
+      const nombre = $('#eNom').value.trim().toUpperCase(); if (!nombre) { toast('Escriba el nombre del cliente.'); return; }
+      const ruc = $('#eRuc').value.trim(), contacto = $('#eCon').value.trim(), saldo = parseInt($('#eSal').value, 10) || 0;
+      if (ruc && !/^\d{11}$/.test(ruc)) toast('Ojo: el RUC debería tener 11 dígitos.');
+      if (S.empId === 'nueva') {
+        const placas = $('#ePla').value.split(/[\s,]+/).filter(x => clavePlaca(x).length >= 5);
+        const en = await crearEmpresa({nombre, ruc, contacto, saldo, placas}); setS({empId: en.id}); toast('Empresa creada.');
+      } else {
+        const em = empDe(S.empId); Object.assign(em, {nombre, ruc, contacto}); await dbPut('empresas', em);
+        let ini = M.find(m => m.emp === em.id && m.tipo === 'inicial');
+        if (!ini) { ini = {id: uid(), emp: em.id, dia: em.desde || hoy(), tipo: 'inicial', cant: 0, nota: 'Saldo inicial', ts: Date.now()}; M.push(ini); }
+        ini.cant = saldo; await dbPut('movs', ini); render(); toast('Cambios guardados.');
+      }
+      break;
+    }
+    case 'recarga': case 'ajuste': {
+      const t = await pedirTexto(act === 'recarga' ? 'Viajes comprados (recarga)' : 'Ajuste de saldo (+ o −)', '', 'number',
+        act === 'recarga' ? 'Se suman al saldo de hoy.' : 'Use un número negativo para descontar. Ej.: -2');
+      const n = parseInt(t, 10); if (!n || (act === 'recarga' && n < 0)) return;
+      const nota = act === 'ajuste' ? (await pedirTexto('Motivo del ajuste', '') || '') : '';
+      const m = {id: uid(), emp: S.empId, dia: hoy(), tipo: act, cant: n, nota, ts: Date.now()}; M.push(m); await dbPut('movs', m);
+      render(); toast(`${act === 'recarga' ? 'Recarga' : 'Ajuste'} registrado: ${n > 0 ? '+' : ''}${n} viajes.`); break;
+    }
+    case 'quitarPlaca': if (await confirmar(`¿Quitar la placa ${esc(P.get(id).placa)} de esta empresa? Los viajes ya registrados no cambian.`, 'Sí, quitar', true)) { P.delete(id); await dbDel('placas', id); render(); } break;
+    case 'agregarPlaca': {
+      const t = $('#nPla').value, k = clavePlaca(t); if (k.length < 5) { toast('Placa incompleta.'); return; }
+      if (P.has(k) && P.get(k).emp !== S.empId && !await confirmar(`${esc(normPlaca(t))} pertenece a ${esc(nombreEmp(P.get(k).emp))}. ¿Pasarla a esta empresa?`)) return;
+      await asignarPlaca(t, S.empId); render(); break;
+    }
+    case 'activarEmp': { const em = empDe(S.empId); em.activo = em.activo === false; await dbPut('empresas', em); render(); break; }
+    case 'importar': {
+      modal(`<h2>Importar empresas</h2><p class="muted small">Una empresa por línea. Puede copiar las columnas desde Excel o separar con <b>;</b><br>
+        <b>Nombre ; RUC ; Contacto ; Saldo en viajes ; Placas</b><br>Ej.: <code>TRANSPORTES SAC;20123456789;Juan 987654321;150;ABC-123 DEF-456</code></p>
+        <textarea id="mImp"></textarea><button class="btn prim" id="mSi">Importar</button><button class="btn" id="mNo">Cancelar</button>`);
+      $('#mNo').onclick = cerrarModal;
+      $('#mSi').onclick = async () => {
+        const filas = parsearImport($('#mImp').value); cerrarModal(); let n = 0, rep = 0;
+        for (const f of filas) { if (E.some(x => x.nombre === f.nombre)) { rep++; continue; } await crearEmpresa(f); n++; }
+        render(); toast(`${n} empresas importadas${rep ? ` · ${rep} ya existían (no se tocaron)` : ''}.`);
+      };
+      break;
+    }
+    case 'abrirDia': setS({view: 'dia', diaSel: id}); break;
+    case 'cerrarDia': {
+      const dia = S.diaSel; const Rs = resumenDia(dia);
+      if (!await confirmar(`¿Cerrar el día ${fechaTxt(dia)} con <b>${Rs.total} viajes</b>? Después no se podrán corregir viajes de ese día (salvo que lo reabra).`, 'Sí, cerrar día')) return;
+      const d = {dia, cerrado: Date.now()}; D.set(dia, d); await dbPut('dias', d); render();
+      zonaDescarga($('#zExcel'), await generarExcel(dia), 'Excel listo'); break;
+    }
+    case 'excel': { $('#zExcel').innerHTML = '<p class="muted">Generando…</p>'; zonaDescarga($('#zExcel'), await generarExcel(S.diaSel), 'Excel listo'); break; }
+    case 'zipFotos': {
+      const z = $('#zZip'); z.innerHTML = '<p class="muted" id="zp">Preparando…</p>';
+      const r = await generarZipFotos(S.diaSel, (a, b) => { const p = $('#zp'); if (p) p.textContent = `Empaquetando ${a} de ${b}…`; });
+      if (!r) { z.innerHTML = '<p class="muted">Ese día no tiene fotos.</p>'; return; }
+      zonaDescarga(z, r, `ZIP con ${r.n} fotos`); break;
+    }
+    case 'reabrir': {
+      if (!await confirmar(`¿Reabrir el ${fechaTxt(S.diaSel)}? Si corrige viajes, vuelva a generar y enviar el Excel.`, 'Sí, reabrir', true)) return;
+      D.delete(S.diaSel); await dbDel('dias', S.diaSel); render(); break;
+    }
+    case 'guardarCfg': {
+      CFG.operador = $('#cOpe').value.trim(); CFG.punto = $('#cPun').value.trim();
+      CFG.minDup = Math.max(0, parseInt($('#cDup').value, 10) || 0); CFG.fotoObligatoria = $('#cFot').checked; CFG.camaraSistema = $('#cCam').checked;
+      await guardarCfg(); toast('Ajustes guardados.'); break;
+    }
+    case 'respaldo': {
+      const data = {app: 'Control de Volquetes', version: 1, fecha: new Date().toISOString(), cfg: CFG, empresas: E, placas: [...P.values()], movs: M,
+        viajes: V.map(v => Object.assign({}, v, {foto: v.foto ? nombreFoto(v) : null})), dias: [...D.values()]};
+      const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+      zonaDescarga($('#zResp'), {blob, nombre: `Respaldo_Volquetes_${fechaTxt(hoy()).replace(/\//g, '-')}.json`}, 'Respaldo listo'); break;
+    }
+    case 'restaurar': $('#archivo').value = ''; $('#archivo').click(); break;
+    case 'liberar': {
+      const lim = diaDe(Date.now() - 7 * 86400000);
+      const vs = V.filter(v => v.foto && v.dia < lim && cerrado(v.dia));
+      if (!vs.length) { toast('No hay fotos para borrar (solo se borran las de días cerrados con más de 7 días).'); return; }
+      if (!await confirmar(`¿Borrar ${vs.length} fotos de días cerrados anteriores al ${fechaTxt(lim)}? Asegúrese de haber guardado el ZIP de fotos de esos días. Los viajes no se borran.`, 'Sí, borrar fotos', true)) return;
+      for (const v of vs) { await dbDel('fotos', v.foto); v.foto = null; await dbPut('viajes', v); }
+      render(); toast(`${vs.length} fotos borradas.`); break;
+    }
+  }
+});
+function limpiarFoto() { if (R.url) URL.revokeObjectURL(R.url); Object.assign(R, {foto: null, url: '', ts: null, lec: null}); const i = $('#placa'); if (i) R.placa = i.value; render(); }
+$('#archivo').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  let d; try { d = JSON.parse(await f.text()); } catch (err) { toast('El archivo no es un respaldo válido.'); return; }
+  if (d.app !== 'Control de Volquetes') { toast('El archivo no es un respaldo de esta app.'); return; }
+  if (!await confirmar(`Se reemplazarán TODOS los datos del celular por el respaldo del ${esc(String(d.fecha).slice(0, 10))} (${d.empresas.length} empresas, ${d.viajes.length} viajes). Las fotos no vienen en el respaldo. ¿Continuar?`, 'Sí, restaurar', true)) return;
+  for (const st of ['empresas', 'placas', 'movs', 'viajes', 'dias']) await dbClear(st);
+  for (const x of d.empresas) await dbPut('empresas', x);
+  for (const x of d.placas) await dbPut('placas', x);
+  for (const x of d.movs) await dbPut('movs', x);
+  for (const x of d.viajes) await dbPut('viajes', Object.assign(x, {foto: null}));
+  for (const x of d.dias) await dbPut('dias', x);
+  if (d.cfg) { CFG = Object.assign(CFG, d.cfg); await guardarCfg(); }
+  await cargarTodo(); setS({view: 'registrar'}); toast('Respaldo restaurado.');
+});
+
+/* ============================================================ arranque */
+(async () => {
+  db = await abrirDB();
+  await cargarTodo();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  render();
+  setTimeout(() => ocrListo().catch(() => {}), 800);      // deja el lector de placas listo de antemano
+})();
+</script>
+</body>
+</html>
